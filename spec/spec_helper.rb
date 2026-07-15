@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 require "lumin"
+require "fileutils"
+require "stringio"
+require "tmpdir"
+
+Dir[File.join(__dir__, "support", "**", "*.rb")].sort.each { |file| require file }
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
@@ -12,4 +17,6 @@ RSpec.configure do |config|
   config.expect_with :rspec do |c|
     c.syntax = :expect
   end
+
+  config.include RuleHelper
 end

@@ -1,0 +1,31 @@
+name: Performance benchmark
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  rails:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@8e41b362d2589a22a44c1cfa214b3c83052c195b # v1.318.0
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: rails/rails
+          path: benchmark/rails
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install RuboCop baseline
+        run: gem install rubocop -v '~> 1.88' --no-document # zizmor: ignore[adhoc-packages] benchmark-only baseline
+      - name: Verify Rails throughput
+        run: RUBOCOP=1 VERIFY=1 SAMPLES=3 bundle exec ruby benchmark/lumin_bench.rb benchmark/rails

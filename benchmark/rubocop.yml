@@ -1,0 +1,11 @@
+AllCops:
+  DisabledByDefault: true
+  NewCops: disable
+  TargetRubyVersion: 3.3
+
+Layout/LineLength:
+  Enabled: true
+  Max: 120
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
