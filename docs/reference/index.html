@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | lumin</title>
+  <meta name="description" content="Check files and directories, configure individual rules and apply fixes from the command line.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">lumin</a>
+    <a href="https://github.com/ydah/lumin">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a href="#usage">Usage</a>
+<a href="#configuration">Configuration</a>
+<a href="#built-in-rules">Built-in rules</a>
+<a href="#command-line-options">Command-line options</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/lumin#readme">lumin README on main</a>. Check the <a href="https://rubygems.org/gems/lumin">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<p>Lumin requires Ruby 3.3 or newer.</p>
+<h2 id="usage">Usage</h2>
+<p>Run Lumin without paths to check the files selected by the configuration:</p>
+<pre><code class="language-sh">bundle exec lumin
+</code></pre>
+<p>Pass one or more files or directories to limit the check:</p>
+<pre><code class="language-sh">bundle exec lumin app/ lib/ spec/example_spec.rb
+</code></pre>
+<p>Apply safe corrections with <code>--fix</code>:</p>
+<pre><code class="language-sh">bundle exec lumin --fix
+</code></pre>
+<p>Preview corrections as a unified diff without changing files:</p>
+<pre><code class="language-sh">bundle exec lumin --fix --dry-run
+</code></pre>
+<p>Use <code>--fix-unsafe</code> to include corrections declared unsafe by a rule.</p>
+<h3>Output formats</h3>
+<p>The default output is human-readable text. JSON and GitHub Actions annotations
+are also available:</p>
+<pre><code class="language-sh">bundle exec lumin --format json
+bundle exec lumin --format github
+</code></pre>
+<h3>Exit status</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right"><code>0</code></td>
+<td>No offenses remain</td>
+</tr>
+<tr>
+<td style="text-align:right"><code>1</code></td>
+<td>One or more offenses were found</td>
+</tr>
+<tr>
+<td style="text-align:right"><code>2</code></td>
+<td>Configuration or execution failed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="configuration">Configuration</h2>
+<p>Lumin works without a configuration file. To customize it, create
+<code>.lumin.yml</code> in the project root:</p>
+<pre><code class="language-yaml">target_ruby: &quot;3.3&quot;
+
+include:
+  - &quot;app/**/*.rb&quot;
+  - &quot;lib/**/*.rb&quot;
+  - &quot;spec/**/*.rb&quot;
+
+exclude:
+  - &quot;vendor/**/*&quot;
+  - &quot;tmp/**/*&quot;
+
+rules:
+  Style/FrozenStringLiteral:
+    enabled: true
+    autocorrect: true
+  Style/LineLength:
+    max: 120
+  Lint/NoMethodMissing:
+    enabled: false
+</code></pre>
+<p><code>target_ruby</code> controls the Ruby version passed to Prism when parsing source.
+The default is Ruby 3.3. Unknown top-level keys, rule names, and rule settings
+are rejected before linting begins.</p>
+<p>Any rule can be disabled with <code>enabled: false</code>. For a correctable rule,
+<code>autocorrect: false</code> reports offenses without applying its corrections.</p>
+<p>Use a different configuration file with <code>--config</code>:</p>
+<pre><code class="language-sh">bundle exec lumin --config config/lumin.yml
+</code></pre>
+<h3>Inheriting configuration</h3>
+<p><code>inherit_from</code> accepts a local path or the name of a gem that provides either
+<code>.lumin.yml</code> or <code>config/lumin.yml</code>:</p>
+<pre><code class="language-yaml">inherit_from:
+  - config/lumin_base.yml
+  - lumin-config-example
+
+rules:
+  Style/LineLength:
+    max: 100
+</code></pre>
+<p>Inherited mappings are deeply merged, and the current file takes precedence.</p>
+<h2 id="built-in-rules">Built-in rules</h2>
+<p>All built-in rules are enabled by default.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Description</th>
+<th>Configuration</th>
+<th>Autocorrect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Style/FrozenStringLiteral</code></td>
+<td>Requires a <code>frozen_string_literal</code> magic comment</td>
+<td>—</td>
+<td>Safe</td>
+</tr>
+<tr>
+<td><code>Style/LineLength</code></td>
+<td>Reports lines longer than the configured limit</td>
+<td><code>max</code> (default: <code>120</code>)</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>Lint/NoMethodMissing</code></td>
+<td>Reports definitions of <code>method_missing</code></td>
+<td>—</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="https://github.com/ydah/lumin/blob/main/RULES.md">RULES.md</a> for the rule and plugin API.</p>
+<h2 id="command-line-options">Command-line options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c</code>, <code>--config PATH</code></td>
+<td>Use a specific configuration file</td>
+</tr>
+<tr>
+<td><code>-f</code>, <code>--format NAME</code></td>
+<td>Select <code>text</code>, <code>json</code>, or <code>github</code> output</td>
+</tr>
+<tr>
+<td><code>--parallel[=N]</code></td>
+<td>Enable parallel execution with an optional worker count</td>
+</tr>
+<tr>
+<td><code>--no-parallel</code></td>
+<td>Force serial execution</td>
+</tr>
+<tr>
+<td><code>--[no-]cache</code></td>
+<td>Enable or disable the result cache</td>
+</tr>
+<tr>
+<td><code>--cache-dir PATH</code></td>
+<td>Use a specific cache directory</td>
+</tr>
+<tr>
+<td><code>--clear-cache</code></td>
+<td>Remove cached results and exit</td>
+</tr>
+<tr>
+<td><code>--fix</code></td>
+<td>Apply safe corrections</td>
+</tr>
+<tr>
+<td><code>--fix-unsafe</code></td>
+<td>Apply both safe and unsafe corrections</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Print corrections as a diff; requires <code>--fix</code></td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--version</code></td>
+<td>Print the Lumin version</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Print command-line help</td>
+</tr>
+</tbody>
+</table>
+<p>By default, Lumin estimates the workload from the total input size. Small runs
+stay serial to avoid process startup overhead, while larger runs add workers
+gradually up to the available CPU count. Use <code>--parallel=N</code> to choose an exact
+maximum or <code>--no-parallel</code> to force serial execution. The result cache is stored
+under <code>$XDG_CACHE_HOME/lumin</code> or <code>~/.cache/lumin</code>.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/lumin">RubyGems</a>
+  <a href="https://github.com/ydah/lumin#readme">README</a>
+  <a href="https://github.com/ydah/lumin/issues">Issues</a>
+</footer>
+</body>
+</html>

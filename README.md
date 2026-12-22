@@ -1,4 +1,17 @@
-# Lumin
+<h1 align="center">
+  <a href="https://ydah.github.io/lumin/"><img src="docs/gem.svg" width="80" alt=""></a><br>
+  lumin
+</h1>
+
+<p align="center">
+  <a href="https://rubygems.org/gems/lumin"><img src="https://img.shields.io/gem/v/lumin?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="lumin.gemspec"><img src="https://img.shields.io/badge/Ruby-3.3%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.3"></a>
+  <a href="https://github.com/ydah/lumin/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/lumin/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+</p>
+
+<p align="center">
+  <a href="https://ydah.github.io/lumin/">Website</a> · <a href="https://ydah.github.io/lumin/reference/">Reference Guide</a> · <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#usage">Usage</a> · <a href="#configuration">Configuration</a>
+</p>
 
 Lumin is a fast, Prism-native linter for Ruby. It parses and walks each file
 once, regardless of the number of enabled rules, and is designed for fast
