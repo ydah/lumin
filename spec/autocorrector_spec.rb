@@ -6,7 +6,9 @@ RSpec.describe Lumin::Autocorrector do
       on_new_source do |source|
         next if source.source.include?("# first")
 
-        add_offense(source.bof, message: "first") { |rewriter| rewriter.insert_before(source.bof, "# first\n") }
+        add_offense(source.bof, message: "first") do |rewriter|
+          rewriter.replace(0...source.source.bytesize, "# first\n#{source.source}")
+        end
       end
     end
 
@@ -14,7 +16,9 @@ RSpec.describe Lumin::Autocorrector do
       on_new_source do |source|
         next if source.source.include?("# second")
 
-        add_offense(source.bof, message: "second") { |rewriter| rewriter.insert_before(source.bof, "# second\n") }
+        add_offense(source.bof, message: "second") do |rewriter|
+          rewriter.replace(0...source.source.bytesize, "# second\n#{source.source}")
+        end
       end
     end
 
